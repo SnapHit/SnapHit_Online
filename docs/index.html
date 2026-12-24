@@ -116,8 +116,11 @@
   .gap{position:relative;height:clamp(190px,28vh,320px)}
   .gap .thread{top:6%;bottom:6%}
 
+  /* clip, because the Novlr glow is 118% wide. Unclipped it made a 412px phone lay
+     the whole page out at 434px, which pushed the full screen close button part
+     way off the edge. clip rather than hidden: no scroll container is made. */
   .shelf{
-    position:relative;padding:0 13px clamp(50px,8vw,100px);
+    position:relative;overflow-x:clip;padding:0 13px clamp(50px,8vw,100px);
     background:
       radial-gradient(120% 70% at 50% 0%, rgba(26,134,196,.13), transparent 62%),
       linear-gradient(180deg,#04070e 0%,#060d18 40%,#04070e 100%);
@@ -253,7 +256,20 @@
     position:relative;width:100%;height:100%;overflow:hidden;
     border-radius:calc(var(--pw) * .118);background:#000;
   }
-  .screen iframe{display:block;width:100%;height:100%;border:0}
+  /* color-scheme: a cross-origin page that declares no scheme of its own would
+     inherit this page's dark one, and Chrome then paints it opaque white. */
+  .screen iframe{display:block;width:100%;height:100%;border:0;color-scheme:light}
+  /* THE STATUS BAR. Every frame starts below the island, as on a real phone, and
+     the expand button lives up there beside it. The games are live sites that put
+     their own buttons wherever they like: Drift Fever has exit at top left and
+     reset at top right, both of which were underneath ours when the frame ran to
+     the top edge. With the bar, nothing of ours can ever sit on a game. */
+  .screen{padding-top:calc(var(--pw) * .125)}
+  /* The puzzles are web pages, so they also stop above the home bar, and they are
+     laid out at about a real phone's width and scaled down. At the cabinet's own
+     size Novlr's answer box ran under its footer. Full screen undoes it. */
+  .phone.page .screen{padding-bottom:calc(var(--pw) * .060)}
+  .phone.page .screen iframe{width:133.4%;height:133.4%;transform:scale(.75);transform-origin:0 0}
   /* the island sits over the display, the way it does on the real thing */
   .island{
     position:absolute;z-index:4;top:calc(var(--pw) * .028);left:50%;
@@ -312,14 +328,17 @@
      reloaded and the run survives. The Fullscreen API is skipped deliberately:
      iOS Safari will not honour it on an iframe. */
   .grow{
-    position:absolute;top:calc(var(--pw) * .075);right:calc(var(--pw) * .075);
-    z-index:4;width:calc(var(--pw) * .17);height:calc(var(--pw) * .17);
-    display:none;place-items:center;border:0;border-radius:calc(var(--pw) * .05);
+    position:absolute;top:calc(var(--pw) * .034);right:calc(var(--pw) * .085);
+    z-index:4;width:calc(var(--pw) * .15);height:calc(var(--pw) * .104);
+    display:none;place-items:center;border:0;border-radius:calc(var(--pw) * .04);
     background:rgba(6,13,24,.82);
     box-shadow:inset 0 0 0 1px rgba(255,148,36,.55);cursor:pointer;
   }
   .phone.live .grow{display:grid}
-  .grow svg{width:52%;height:52%;fill:none;stroke:var(--amber-lit);stroke-width:2.4;
+  /* A thumb needs more than the bar is tall. The extra reaches up over the bezel
+     and out to the sides, never down onto the game. */
+  .grow::after{content:"";position:absolute;inset:-18px -14px 0 -8px}
+  .grow svg{width:40%;height:62%;fill:none;stroke:var(--amber-lit);stroke-width:2.4;
     stroke-linecap:round;stroke-linejoin:round}
   .grow:hover,.grow:focus-visible{background:rgba(255,148,36,.22)}
 
@@ -333,10 +352,13 @@
   body.zoomed .phone.big .glass,
   body.zoomed .phone.big .bar,
   body.zoomed .phone.big .grow{display:none}
-  body.zoomed .phone.big .screen{border-radius:0}
+  /* The same bar full screen, tall enough to hold both ways out clear of the game. */
+  body.zoomed .phone.big .screen{border-radius:0;
+    padding:calc(max(8px,env(safe-area-inset-top)) + 48px) 0 0}
+  body.zoomed .phone.big .screen iframe{width:100%;height:100%;transform:none}
   .shrink{
     display:none;position:fixed;z-index:201;
-    top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+    top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
     width:40px;height:40px;place-items:center;border:0;border-radius:12px;cursor:pointer;
     background:rgba(6,13,24,.86);
     box-shadow:inset 0 0 0 1px rgba(255,148,36,.55);
@@ -346,12 +368,10 @@
     stroke-linecap:round}
   /* Same materials as the close button so it belongs, but a labelled pill at
      the OPPOSITE corner rather than a 40px icon: it has to be unmistakably not
-     the way out of full screen. Top left also keeps it clear of the bottom
-     corners, where Hurtle keeps its own pause and mute buttons and Drift Fever
-     its note button. */
+     the way out of full screen. */
   .bail{
     display:none;position:fixed;z-index:201;
-    top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+    top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
     align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:12px;
     text-decoration:none;background:rgba(6,13,24,.86);
     box-shadow:inset 0 0 0 1px rgba(255,148,36,.55);
@@ -705,25 +725,16 @@
 "use strict";
 
 /* ---------------- the shelf. One entry per game. ---------------- */
+/* Order here is order on the page. Each cabinet frames the game's own LIVE
+   site, so the shelf is always the current version and nothing here goes
+   stale. page:true marks a daily puzzle: a document rather than a canvas, so it
+   scrolls, starts below the island, and is kept loaded for longer. */
 const GAMES = [
-  {
-    slug: 'driftfever',
-    name: 'Drift Fever',
-    src:  'play/driftfever.html',
-    site: 'https://driftfever.com'
-  },
-  {
-    slug: 'hurtle',
-    name: 'Hurtle',
-    src:  'play/hurtle.html',
-    site: 'https://hurtle.site'
-  },
-  {
-    slug: 'beakdown',
-    name: 'Beakdown',
-    src:  'play/beakdown.html',
-    site: 'https://beakdown.fun'
-  }
+  { name: 'Drift Fever', site: 'https://driftfever.com' },
+  { name: 'Speechle',    site: 'https://speechle.com', page: true },
+  { name: 'Hurtle',      site: 'https://hurtle.site' },
+  { name: 'Novlr',       site: 'https://novlr.com', page: true },
+  { name: 'Beakdown',    site: 'https://beakdown.fun' }
 ];
 
 const rack = document.getElementById('rack');
@@ -803,20 +814,28 @@ for (const g of GAMES){
   grow.addEventListener('click', () => zoom(phone, g.name, host, out));
   attract.setAttribute('aria-label', 'Play ' + g.name);
 
-  // Nothing loads until it is asked for. Four live canvases on one page
-  // would cook a phone.
+  if (g.page) phone.classList.add('page');
+
+  // Nothing loads until it is asked for, and starting one parks the rest: five
+  // live games on one page would cook a phone.
   attract.addEventListener('click', () => {
     if (screen.querySelector('iframe')) return;
     const f = document.createElement('iframe');
-    f.src = g.src;
+    f.src = out;
     f.title = g.name;
-    f.setAttribute('scrolling', 'no');
-    f.setAttribute('allow', 'accelerometer; gyroscope; fullscreen');
+    if (!g.page) f.setAttribute('scrolling', 'no');
+    /* The games are cross-origin, so anything they need has to be handed over:
+       tilt for steering, and clipboard and share for the daily results. */
+    f.setAttribute('allow',
+      'accelerometer; gyroscope; fullscreen; clipboard-write; web-share');
     screen.appendChild(f);
     holdUntilLoaded(f, attract);
     phone.classList.add('live');
-    frames.push({ el: f, src: g.src, screen, phone, name: g.name });
-    watch(f);
+    const rec = { el: f, src: out, screen, phone, name: g.name,
+                  margin: g.page ? PAGE_MARGIN : MARGIN };
+    frames.push(rec);
+    parkOthers(rec);
+    watch(rec);
   });
 
   if (rack.children.length){
@@ -830,28 +849,36 @@ for (const g of GAMES){
 }
 
 /* ---------------- unloading whatever scrolled away ---------------- */
-/* One observer for every cabinet, and nothing is ever unobserved. A frame that
+/* One observer per margin, shared, and nothing is ever unobserved. A frame that
    was unloaded and then revived is therefore still being watched, which is the
    whole point: the old code observed per frame and unobserved on the way out,
    so a cabinet played a second time ran off screen forever. The callback reads
    current state rather than trusting the record, because a record only ever
    says what changed, not what is true now. */
+/* Two margins, because the two kinds lose different things. A game is a canvas
+   loop, so it goes as soon as it is out of sight. A puzzle may hold a guess
+   somebody has typed, and a revive is a fresh load, so it survives a look at the
+   cabinet next door. An observer only fires at its own margin, hence two. */
 const MARGIN = 120;
-const io = ('IntersectionObserver' in window)
-  ? new IntersectionObserver(() => sweep(), { rootMargin: MARGIN + 'px' })
-  : null;
-
-function watch(el){ if (io) io.observe(el); }
+const PAGE_MARGIN = 900;
+const observers = {};
+function watch(rec){
+  if (!('IntersectionObserver' in window)) return;
+  const io = observers[rec.margin] || (observers[rec.margin] =
+    new IntersectionObserver(() => sweep(), { rootMargin: rec.margin + 'px' }));
+  io.observe(rec.el);
+}
+function parkOthers(rec){ for (const o of frames) if (o !== rec) park(o); }
 
 /* The observer is only a nudge. A record says what changed at the moment it was
    queued, which is not the same as what is true by the time it is delivered: a
    cabinet that scrolled away while another was full screen arrives here after
    the collapse has already brought it back on screen. So the record is thrown
    away unread and every frame is judged on its current rectangle. */
-function offScreen(el){
-  const r = el.getBoundingClientRect();
-  return r.bottom < -MARGIN || r.top  > innerHeight + MARGIN ||
-         r.right  < -MARGIN || r.left > innerWidth  + MARGIN;
+function offScreen(rec){
+  const r = rec.el.getBoundingClientRect(), m = rec.margin;
+  return r.bottom < -m || r.top  > innerHeight + m ||
+         r.right  < -m || r.left > innerWidth  + m;
 }
 /* Deferred to the next frame, and only ever once per frame. Collapsing moves a
    phone back into flow and the page settles over the frames that follow, so a
@@ -863,7 +890,7 @@ function sweep(){
   sweepQueued = true;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     sweepQueued = false;
-    for (const rec of frames) if (offScreen(rec.el)) park(rec);
+    for (const rec of frames) if (offScreen(rec)) park(rec);
   }));
 }
 
@@ -886,6 +913,7 @@ function park(rec){
     '<span class="hint">TAP TO PLAY</span>';
   again.addEventListener('click', () => {
     rec.el.src = rec.src;
+    parkOthers(rec);
     holdUntilLoaded(rec.el, again);
     rec.phone.classList.add('live');
   });

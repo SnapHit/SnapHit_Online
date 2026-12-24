@@ -14,9 +14,13 @@ tried and rejected for a reason.
 
 ## Do not break these
 
-**Zero external requests.** Not one. No CDN, no web font, no analytics, no
-third-party script, no remote image. Everything is inline or same-origin.
-Verify by loading the page and asserting the off-origin request count is zero.
+**Zero external requests until a cabinet is tapped.** The page itself makes not
+one: no CDN, no web font, no analytics, no third-party script, no remote image.
+Everything is inline or same-origin. Verify by loading the page, scrolling the
+whole shelf without tapping, and asserting the off-origin request count is zero.
+**The one exception (Nathan's decision, December 2026) is a tapped cabinet**,
+which frames that game's own live site and so makes whatever requests that site
+makes. Nothing else on the page may go off-origin.
 
 **No build step, and one Worker only: Manta trains' rooms.** Static asset
 requests are free and unlimited; a Worker invocation is billed. So
@@ -68,16 +72,19 @@ file. The exception is bounded: that folder, plus the library vendored at
 rooms Worker, and still zero external requests. Every other game stays one
 file. See "Manta trains and the lab" below.
 
-**The two cabinet games are copies.** `hurtle.html` and `beakdown.html` mirror
-games that live at hurtle.site and beakdown.fun. Each carries a canonical tag
-pointing home so the copy does not compete in search. **Never remove those
-tags.** They are served same-origin so the gyroscope works inside an iframe,
-which a cross-origin frame will not allow. Changing them forks them from
-upstream, so prefer fixing the container over fixing the game.
+**The cabinets frame the live games, not copies.** Drift Fever, Speechle, Hurtle,
+Novlr and Beakdown each load from their own domain with `?from=snaphit`, so the
+shelf is never stale. Nothing here can edit them: fix the container, or fix the
+game in its own repo. Tilt, clipboard and share only reach a cross-origin game
+because the iframe's `allow` list hands them over, so keep that list. If a game's
+site ever sends `X-Frame-Options` or `frame-ancestors`, its cabinet goes blank.
+`docs/play/driftfever.html`, `hurtle.html` and `beakdown.html` are the retired
+copies. Nothing on the page uses them. While they exist, never remove their
+canonical tags, which stop them competing with the real sites in search.
 
 **Nothing loads until asked.** Each cabinet shows a card until tapped, and a
-shared IntersectionObserver unloads any game scrolled out of view. The hero
-game parks itself when it leaves the screen.
+shared IntersectionObserver unloads any game scrolled out of view. Starting one
+cabinet parks every other. The hero game parks itself when it leaves the screen.
 
 **On-device storage is allowed, namespaced and versioned.** `localStorage` and
 IndexedDB make no network request, so they do not touch the zero-requests rule.
@@ -138,7 +145,8 @@ docs/index.html           58 KB   ~14k tokens
 
 **Do not read a game file end to end.** Grep for the region you need. Most work
 is in `docs/index.html`. Adding a game to the shelf is one entry in the `GAMES`
-array near the bottom of `index.html` plus one new file in `docs/play/`.
+array near the bottom of `index.html`: a name and its live site, plus
+`page: true` if it is a web page that scrolls rather than a full-screen canvas.
 
 **Never read a vendored library end to end.** It would fill a session several
 times over. Grep it, or read the JSDoc above the symbol you need.
@@ -155,8 +163,7 @@ docs/vendor/three/r186/three.core.js     1.4 MB   ~360k tokens
 ```
 docs/index.html          the page: hero, cabinets, studio card, Novlr, footer
 docs/play/snaphit.html   the hero game, framed by the page
-docs/play/hurtle.html    Hurtle, framed in a cabinet
-docs/play/beakdown.html  Beakdown, framed in a cabinet
+docs/play/ (the rest)    retired copies of the cabinet games. Unused.
 docs/404.html            same materials as the site
 docs/og.jpg              share card, referenced absolutely
 docs/lab/manta/          Manta trains prototype. Unlinked, noindex.
@@ -180,8 +187,17 @@ reading why will reintroduce something that took several attempts to kill.
 the DOM, because moving an iframe reloads it and destroys a run in progress.
 Anything that "tidies this up" by re-parenting the element is wrong.
 
-**The unload observer is shared and never unobserves.** One observer for all
-cabinets. The callback throws the record away unread and judges every frame on
+**The status bar keeps our buttons off the games.** Every frame starts below the
+island, and the expand, close and "play on the real site" controls live in that
+bar, in the cabinet and full screen. When frames ran to the top edge ours sat on
+Drift Fever's exit and reset buttons.
+
+**The puzzles are laid out wide and scaled down.** `.phone.page` gives Speechle and
+Novlr a real phone's width and scales it by .75. At the cabinet's own size
+Novlr's answer box ran under its footer. Full screen undoes the scale.
+
+**The unload observer is shared and never unobserves.** One observer per margin:
+120px for games, 900px for puzzles, which may hold a typed guess. The callback throws the record away unread and judges every frame on
 its current rectangle, because a record says what changed when it was queued,
 not what is true when it is delivered. The sweep is deferred two animation
 frames so the page has settled. Per-frame observers with `unobserve` on the way

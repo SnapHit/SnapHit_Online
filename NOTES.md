@@ -822,3 +822,21 @@ learn:
   regrowth counted only the ambient slots, so mantas scattered by crashes were
   invisible to the target. Anything that reports or regulates a population
   counts what is alive.
+
+## 2026-12-25: the cabinets went live
+
+The shelf frames each game's own site instead of a copy, and grew from three to
+five: Drift Fever, Speechle, Hurtle, Novlr, Beakdown. The copies kept going
+stale, and lost their music. This supersedes "Adding The Next Game" above: an
+entry is now a name and a site, with `page: true` for a puzzle.
+
+- **A live game moves its own buttons.** Drift Fever had grown an exit at top
+  left and a reset at top right, exactly under our expand, close and link
+  buttons. Dodging one game's layout only waits for the next, so every phone
+  has a status bar now and the frame starts below it.
+- **A page is not a canvas.** At 252px wide Novlr's answer box ran under its
+  footer. Laying puzzles out at about 336px and scaling by .75 fixed it.
+- **The Novlr glow had been widening the whole page.** It is 118% wide, so a
+  412px phone laid out at 434px and the close button hung off the edge. A test
+  comparing scrollWidth to innerWidth passed, because both were 434. Compare to
+  the device width.
