@@ -116,11 +116,8 @@
   .gap{position:relative;height:clamp(190px,28vh,320px)}
   .gap .thread{top:6%;bottom:6%}
 
-  /* clip, because the Novlr glow is 118% wide. Unclipped it made a 412px phone lay
-     the whole page out at 434px, which pushed the full screen close button part
-     way off the edge. clip rather than hidden: no scroll container is made. */
   .shelf{
-    position:relative;overflow-x:clip;padding:0 13px clamp(50px,8vw,100px);
+    position:relative;padding:0 13px clamp(50px,8vw,100px);
     background:
       radial-gradient(120% 70% at 50% 0%, rgba(26,134,196,.13), transparent 62%),
       linear-gradient(180deg,#04070e 0%,#060d18 40%,#04070e 100%);
@@ -501,82 +498,6 @@
 
 
 
-  /* ------------------------------------------------------------------
-     Novlr. Quieter work by the same person, under a different label. The
-     contrast is the argument, so nothing here borrows the arcade's clothes:
-     paper instead of neon, serif instead of Arial Black, a link instead of
-     a button. No embeds. These are dailies and they are reading, and a
-     paragraph of Victorian prose in a 268px bezel serves nobody.
-     ------------------------------------------------------------------ */
-  .novlr{width:min(940px,100%);margin:0 auto;position:relative}
-  .novlr::before{
-    content:"";position:absolute;left:50%;top:-6%;transform:translateX(-50%);
-    width:118%;height:112%;pointer-events:none;
-    background:radial-gradient(60% 50% at 50% 45%,rgba(247,240,224,.10),transparent 70%);
-  }
-  .novlr .eyebrow{
-    display:block;text-align:center;margin-bottom:clamp(20px,3.5vw,32px);
-    font:800 10px/1 system-ui,sans-serif;letter-spacing:.28em;word-spacing:.5em;
-    color:#d9cdb4;opacity:.8;
-  }
-  .papers{display:grid;gap:clamp(20px,3vw,30px);grid-template-columns:1fr}
-  @media (min-width:760px){ .papers{grid-template-columns:1fr 1fr} }
-
-  .paper{
-    display:block;text-decoration:none;position:relative;overflow:hidden;
-    padding:clamp(22px,3.4vw,32px) clamp(20px,3vw,30px) clamp(18px,2.6vw,26px);
-    border-radius:5px;background:#f7f3ea;color:#1c1a17;
-    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
-    box-shadow:0 0 0 1px rgba(28,26,23,.10),0 26px 50px -26px rgba(0,0,0,.9),
-               0 0 46px -20px rgba(247,240,224,.35);
-    transition:transform .22s ease, box-shadow .22s ease;
-  }
-  .paper:hover,.paper:focus-visible{
-    transform:translateY(-3px);
-    box-shadow:0 0 0 1px rgba(28,26,23,.14),0 32px 56px -26px rgba(0,0,0,.95),
-               0 0 60px -18px rgba(247,240,224,.5);
-  }
-  .paper h3{
-    text-align:center;font-weight:600;font-size:clamp(17px,3.6vw,21px);
-    letter-spacing:.14em;color:#171512;
-  }
-  .paper h3 em{font-style:italic;font-weight:400;letter-spacing:.02em;font-size:.92em}
-  .paper .lede{
-    margin-top:11px;text-align:center;font-size:13.5px;line-height:1.5;
-    font-style:italic;color:#8b857a;
-  }
-  .paper .rule{margin:clamp(16px,2.4vw,22px) 0;border:0;border-top:1px solid #e2dbcc}
-
-  .paper .taste{font-size:13.5px;line-height:1.62;color:#2a2620}
-  .paper .taste .chip{
-    display:inline-block;padding:2px 8px;margin:0 3px;border-radius:3px;
-    background:#e9e2d2;color:#6f685c;font-size:10.5px;letter-spacing:.13em;
-    vertical-align:1px;white-space:nowrap;
-  }
-  .paper .ask{margin-top:14px;text-align:center;font-style:italic;font-size:12.5px;color:#8b857a}
-  .paper .opts{display:flex;gap:7px;justify-content:center;margin-top:10px}
-  .paper .opts span{
-    width:26px;height:26px;display:grid;place-items:center;border-radius:3px;
-    border:1px solid #e2dbcc;background:#fbf8f2;font-size:12px;color:#6f685c;
-  }
-
-  .paper .room{text-align:center;font-style:italic;font-size:15px;color:#1c1a17}
-  .paper .kind{
-    display:block;margin-top:5px;font-size:10px;letter-spacing:.24em;
-    font-family:system-ui,sans-serif;font-weight:600;color:#9a9384;
-  }
-  .paper .meta{margin-top:9px;text-align:center;font-size:12px;color:#8b857a}
-  .paper .door{
-    margin-top:10px;padding:11px 13px;border:1px solid #e2dbcc;border-radius:3px;
-    background:#fbf8f2;font-size:12.5px;line-height:1.5;color:#2a2620;
-  }
-  .paper .go{
-    display:block;margin-top:clamp(18px,2.6vw,24px);text-align:center;
-    font-family:system-ui,sans-serif;font-weight:800;font-size:10px;
-    letter-spacing:.2em;color:#8a5a1c;
-  }
-  .paper .go::after{content:" \2192"}
-
   .foot{padding:0 20px clamp(44px,7vw,80px);text-align:center;color:var(--ink-dim);font-size:13px}
   /* letter-spacing on its own closes the gap between words, because HTML
      collapses the extra spaces. word-spacing puts it back. */
@@ -651,42 +572,6 @@
         </a>
         <p class="op-credit">Made by Nate &middot; <span>@GamerNate</span></p>
       </div>
-    </div>
-  </section>
-
-  <div class="gap" aria-hidden="true"><span class="thread"></span></div>
-
-  <section class="novlr">
-    <span class="eyebrow">ELSEWHERE &middot; NOVLR</span>
-    <div class="papers">
-
-      <a class="paper" href="https://novlr.com" target="_blank" rel="noopener">
-        <h3>FORGERY</h3>
-        <p class="lede">A new puzzle every day, easing in on Monday and building to
-           the Sunday challenge. Can you beat the bots?</p>
-        <hr class="rule">
-        <p class="taste">&hellip;look so vast and illimitable as on the previous night.
-           <span class="chip">MISSING SENTENCE</span> But in this he was disappointed.
-           No sooner had he passed the curve of the shore than he saw that the skipper
-           and his craft were gone.</p>
-        <p class="ask">Which sentence fills the gap?</p>
-        <p class="opts"><span>A</span><span>B</span><span>C</span><span>D</span></p>
-        <span class="go">PLAY ON NOVLR</span>
-      </a>
-
-      <a class="paper" href="https://novlr.com/escape" target="_blank" rel="noopener">
-        <h3>ESCAPE <em>(or die)</em></h3>
-        <p class="lede">A story-maze. One path leads out. Every other door kills you.</p>
-        <hr class="rule">
-        <p class="room">Station Varekind Threshold<span class="kind">SPACE STATION</span></p>
-        <p class="meta">room 1 of 4 &middot; doors opened 0 &middot; par 4</p>
-        <p class="door">A chipped safety orange hatch, no stencil on its face, pulses a
-           live readout in green beside the frame.</p>
-        <p class="door">An off-white hatch, stencilled with a large block letter A,
-           stands silent beside its dead and darkened panel.</p>
-        <span class="go">PLAY ON NOVLR</span>
-      </a>
-
     </div>
   </section>
 </section>

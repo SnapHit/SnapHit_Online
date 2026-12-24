@@ -840,3 +840,6 @@ entry is now a name and a site, with `page: true` for a puzzle.
   412px phone laid out at 434px and the close button hung off the edge. A test
   comparing scrollWidth to innerWidth passed, because both were 434. Compare to
   the device width.
+- **The Novlr section came off the page** the same day: the Forgery and Escape
+  cards, their gap and their styles. Novlr has its own cabinet now. The overwide
+  glow went with it, so the clip that contained it is gone too.

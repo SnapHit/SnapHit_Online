@@ -161,7 +161,7 @@ docs/vendor/three/r186/three.core.js     1.4 MB   ~360k tokens
 ## Where things are
 
 ```
-docs/index.html          the page: hero, cabinets, studio card, Novlr, footer
+docs/index.html          the page: hero, cabinets, studio card, footer
 docs/play/snaphit.html   the hero game, framed by the page
 docs/play/ (the rest)    retired copies of the cabinet games. Unused.
 docs/404.html            same materials as the site
